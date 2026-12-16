@@ -1,20 +1,16 @@
-"""CAPT training losses (clean main = ITC + ROUTE/PACE).
+"""CAPT training losses: ITC + PACE.
 
-The CAPT recipe (DSIP-deep / XDSIP backbone) trains with two losses:
-  * ITC   : image-text contrastive (CoOp-style cross-entropy to the frozen,
-            class-text anchors).
-  * ROUTE/PACE : Instance-Prototype Routing (the headline novelty). Per-sample mixes
-            CDCM (cross-domain contrastive) and CDPA (own-prototype pull) by the
-            query's intrinsic clustering confidence w = cos(q, own-class proto):
-                L_i = (1 - w_i) * CDCM_i + w_i * CDPA_i
-            Well-clustered samples (w~1) get CDPA-only (tighten, no push -> keeps
-            the seen boundary / UdCDR precision); poorly-clustered (w~0) get CDCM
-            (separate -> Unseen/Mixed mAP). w (detached) is the SOLE mixing control,
-            so ROUTE is parameter-free (no lambda / margin) and absorbs CDPA.
-
-(Standalone CDCM/CDPA losses and the fixed-ratio router live only in the ablation
-backup CaDiP/capt_dev/capt_ablation_backup_20260616/ — used to regenerate the
-component ablation table; not needed by the clean main recipe.)
+  * ITC  : image-text contrastive (CoOp-style cross-entropy to the frozen
+           text-class anchors).
+  * PACE : Per-sample Alignment via Cross-domain gap Estimation (implemented by
+           route_loss). Per sample it mixes CDCM (cross-domain contrastive,
+           spread) and CDPA (own-class prototype pull, tighten) by a
+           parameter-free weight w:
+               L_i = (1 - w_i) * CDCM_i + w_i * CDPA_i
+           Well-aligned samples (w~1) get CDPA (tighten, protects seen-class /
+           UdCDR precision); poorly-aligned (w~0) get CDCM (cross-domain
+           separation -> Unseen/Mixed). w is detached, so PACE needs no learned
+           mixing parameter.
 """
 from __future__ import annotations
 
