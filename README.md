@@ -37,7 +37,7 @@ under `data/` — you only need the images.
 <dataset_path>/
   DomainNet/<domain>/<class>/*.jpg
       domains: clipart infograph painting quickdraw real sketch
-      (SnMpNet/CuMix split: 245 train + 55 val seen, 100 unseen test —
+      (SnMpNet/CuMix split: 245 train + 55 val seen, 45 unseen test —
        shipped in data/DomainNet/{train,val,test}_classes.npy)
   Sketchy/  (ECCV'18 unseen split; data/Sketchy/*)
   TUBerlin/ (30-class split; data/TUBerlin/*)
@@ -79,7 +79,8 @@ python train.py -dataset_path /path/to/datasets -dataset TUBerlin -epochs 4 -bat
 | infograph | 0.6200 / 0.5928 | 0.5422 / 0.5230 | 0.6740 / 0.4360 |
 | quickdraw | 0.3278 / 0.3017 | 0.2551 / 0.2415 | 0.3183 / 0.1278 |
 
-Single seed (`-seed 0`), one 80GB GPU. Small run-to-run variation (~1e-3) is expected.
+Mean over three training seeds, one 80GB GPU. The seed standard deviation is at most
+0.0056 (see the paper for per-cell values), so a single run can differ slightly.
 
 ## Key hyperparameters (paper defaults)
 | flag | default | meaning |
